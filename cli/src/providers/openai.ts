@@ -3,8 +3,15 @@ import { RESPONSE_SCHEMA, buildUserPrompt, systemPromptFor, parseTranslations } 
 import type { BatchRequest, Provider } from "./types.ts";
 import { LLM_LIMITS, OutputTruncatedError, ProviderError } from "./types.ts";
 
+/**
+ * Default model on api.openai.com (GPT-6.2 Sol, the mid-price model). Other
+ * OpenAI-compatible servers have their own model names, so there is no default there.
+ */
+export const OPENAI_DEFAULT_MODEL = "gpt-6.2-sol";
+
 export interface OpenAIOptions {
-  model: string;
+  /** Default: OPENAI_DEFAULT_MODEL on api.openai.com; required for other servers. */
+  model?: string;
   /** Default: OPENAI_BASE_URL or https://api.openai.com/v1. Any OpenAI-compatible server works. */
   baseUrl?: string;
   apiKey?: string;
@@ -13,7 +20,8 @@ export interface OpenAIOptions {
 /**
  * OpenAI Chat Completions with a strict JSON schema response format.
  * Also works with OpenAI-compatible local servers (LM Studio, vLLM, llama.cpp)
- * through OPENAI_BASE_URL. There is no default model: pass --model.
+ * through OPENAI_BASE_URL. On api.openai.com the model defaults to
+ * OPENAI_DEFAULT_MODEL; other servers need --model.
  */
 export class OpenAIProvider implements Provider {
   readonly name = "openai";
@@ -25,10 +33,13 @@ export class OpenAIProvider implements Provider {
   private readonly apiKey: string | undefined;
 
   constructor(opts: OpenAIOptions) {
-    this.model = opts.model;
     this.baseUrl = (opts.baseUrl ?? process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
+    const official = this.baseUrl.includes("api.openai.com");
+    const model = opts.model ?? (official ? OPENAI_DEFAULT_MODEL : undefined);
+    if (!model) throw new ProviderError(`openai needs a model for ${this.baseUrl}: pass --model (or set OPENAI_MODEL)`);
+    this.model = model;
     this.apiKey = opts.apiKey ?? process.env.OPENAI_API_KEY;
-    if (!this.apiKey && this.baseUrl.includes("api.openai.com")) {
+    if (!this.apiKey && official) {
       throw new ProviderError("OPENAI_API_KEY is not set");
     }
     this.label = `openai/${this.model}`;

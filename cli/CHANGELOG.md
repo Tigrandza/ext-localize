@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- **OpenAI has a default model: `gpt-6.2-sol`** (OpenAI's mid-price model; `gpt-6-luna` is cheaper, `gpt-6.2-astra` is the top model). It applies only on api.openai.com. With `OPENAI_BASE_URL` set to another server, `--model` (or `OPENAI_MODEL`) is still required, and the error now names that server.
+
+### Tested
+
+- First live run of the Anthropic provider (`claude-opus-5-5`): the sample extension into de, ja, ar and pt_BR plus its listing into de and ja. 0 errors, placeholders and lengths correct, no code changes needed. The OpenAI provider now has unit tests (request shape, refusal, cut-off output, default model); it has still not run against the real API.
+
 ### Fixed
 
 - The `check` error for a `messages.json` that does not parse now says "(Chrome will not load the extension)" instead of "(Chrome drops this locale)". Tested in Chrome 158: one invalid locale file, in any language, stops the whole unpacked extension from loading, and packing fails with "Invalid locale file". The README said the same wrong thing and is fixed too.

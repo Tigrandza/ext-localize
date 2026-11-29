@@ -23,9 +23,7 @@ export function createProvider(cfg: ProviderConfig): Provider {
       return new AnthropicProvider({ model: cfg.model, effort: cfg.effort as Effort | undefined });
     }
     case "openai": {
-      const model = cfg.model ?? process.env.OPENAI_MODEL;
-      if (!model) throw new ProviderError("openai needs a model: pass --model (or set OPENAI_MODEL)");
-      return new OpenAIProvider({ model });
+      return new OpenAIProvider({ model: cfg.model ?? process.env.OPENAI_MODEL });
     }
     case "ollama": {
       const model = cfg.model ?? process.env.OLLAMA_MODEL;

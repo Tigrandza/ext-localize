@@ -59,7 +59,7 @@ ext-localize translate --provider <name> [--to <locales>] [options]
 | `--store` | With `--listing`: stores whose length limits apply, for example `chrome,firefox`. Default: `stores` in the config file, else `chrome`. |
 | `--json` | Print a machine-readable result on stdout. Progress lines go to stderr. See [translate --json](#translate---json). |
 | `--to` | `all` (all 55 Chrome locales) or a list like `de,fr,pt-BR`. Codes are normalised: `pt-BR` becomes `pt_BR`. Default: the locale folders that already exist. The default locale is never written. |
-| `--model` | Model id. Anthropic default: `claude-opus-5-5`. Required for `openai` and `ollama`. |
+| `--model` | Model id. Anthropic default: `claude-opus-5-5`. OpenAI default: `gpt-6.2-sol` (only on api.openai.com). Required for `ollama` and for other OpenAI-compatible servers. |
 | `--effort` | Anthropic only: `low`, `medium` (default), `high`, `xhigh`, `max` |
 | `--formality` | `default`, `more`, `less`, `prefer_more`, `prefer_less`. Formal or informal tone (German "Sie" or "du"). See [Formality](#formality). |
 | `--glossary` | Glossary file. Default: `.localizer/glossary.json` if it exists. |
@@ -237,7 +237,7 @@ API keys are read from environment variables only. They are never written to dis
 | Provider | Key | Notes |
 | --- | --- | --- |
 | `anthropic` | `ANTHROPIC_API_KEY` (or an `ant auth login` profile) | Official SDK. Default model `claude-opus-5-5`. Use `--model claude-sonnet-5-5` or `--model claude-haiku-5-5` for lower cost. JSON output is enforced with a schema. Server-side refusal fallback is on. The SDK retries rate limits. |
-| `openai` | `OPENAI_API_KEY` | Chat Completions with a strict JSON schema. Pass `--model` (or `OPENAI_MODEL`); there is no default. Set `OPENAI_BASE_URL` to use any OpenAI-compatible server, for example LM Studio or vLLM on your machine. |
+| `openai` | `OPENAI_API_KEY` | Chat Completions with a strict JSON schema. Default model `gpt-6.2-sol`; use `--model gpt-6-luna` for lower cost or `--model gpt-6.2-astra` for the top model (or set `OPENAI_MODEL`). Set `OPENAI_BASE_URL` to use any OpenAI-compatible server, for example LM Studio or vLLM on your machine; then `--model` is required. |
 | `deepl` | `DEEPL_API_KEY` | Keys ending in `:fx` use the free API host. For listing text, each line is sent as its own text (in XML mode DeepL does not treat a line break as a sentence end, so list items could merge); blank lines and indentation are kept locally. UI messages are sent whole. Supported languages are read from DeepL, and unsupported locales are skipped with a note (for example `am` and `kn` today; `--dry-run` does not know this yet and counts them). DeepL has one `context` per request, so descriptions are sent there only as loose background, each quoted with its source text. Supports `--formality` and glossary `terms` (see below). |
 | `ollama` | none | Local model, nothing leaves your machine. Pass `--model` (see `ollama list`). `OLLAMA_HOST` defaults to `http://localhost:11434`. Smaller batches. |
 
@@ -637,7 +637,9 @@ The Chrome tests run the paste script and `--auto` against a local mock of the d
 
 ## Not done yet
 
-- Tested live with DeepL and with Ollama (qwen3:8b on macOS, 10 small extensions into es, de and ja, 0 errors), only for `_locales` messages. The Anthropic and OpenAI providers are covered by unit tests with mocks, but have not been run against the real APIs yet. Listing translation (long descriptions, line-by-line DeepL) has only run against mocks.
+- Tested live with DeepL and with Ollama (qwen3:8b on macOS, 10 small extensions into es, de and ja, 0 errors), only for `_locales` messages.
+- Tested live with Anthropic (`claude-opus-5-5`, 29 November 2026): the sample extension (25 messages with named and `$1` placeholders, `$$` prices and a line break) into de, ja, ar and pt_BR, and its store listing into de and ja. 0 errors, all placeholders kept, all manifest lengths within limits, `check` clean. The shorten request was not triggered, so it has only run live with Ollama.
+- The OpenAI provider is covered by unit tests with a mocked server, but has not been run against the real API yet.
 - `push firefox --send` has run once against the real AMO (27 November 2026, an unlisted test add-on): HTTP 200, name, summary and description saved in 6 AMO locales, with `es_419` copied to `es-AR`, `es-CL` and `es-MX`. Not yet tried on a listed add-on, where name and summary changes go to content review.
 - `push chrome --auto` in this CLI has only run against the local mock. The code is a port of the spike that worked on a real test item. Google has not answered whether it is allowed, so it stays experimental.
 - The paste script is the spike's fixed version that worked on the real dashboard (16 languages, matched by language code); a later dashboard change can break it, and it fails loudly when it does.

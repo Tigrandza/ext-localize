@@ -39,7 +39,7 @@ inputs:
     required: false
     default: ""
   model:
-    description: translate mode. Model id. Required for openai and ollama.
+    description: 'translate mode. Model id. Defaults: anthropic claude-opus-5-5, openai gpt-6.2-sol. Required for ollama.'
     required: false
     default: ""
   formality:

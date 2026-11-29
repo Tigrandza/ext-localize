@@ -9,6 +9,7 @@ import { parseTargetLocales } from "./locales.ts";
 import { ProjectError, loadProject } from "./messages.ts";
 import { createProvider, limitsFor, PROVIDER_NAMES } from "./providers/index.ts";
 import { ANTHROPIC_DEFAULT_MODEL } from "./providers/anthropic.ts";
+import { OPENAI_DEFAULT_MODEL } from "./providers/openai.ts";
 import { FORMALITIES, type Formality } from "./providers/types.ts";
 import { loadState, statePath } from "./state.ts";
 import { runJob, translateProject, type TranslateResult } from "./translate.ts";
@@ -70,7 +71,8 @@ translate options:
   --to <locales>       "all" (all 55 Chrome locales) or a list: de,fr,pt-BR
                        Default: the locale folders that already exist.
   --model <id>         Model id. anthropic default: ${ANTHROPIC_DEFAULT_MODEL}.
-                       Required for openai and ollama.
+                       openai default: ${OPENAI_DEFAULT_MODEL} (api.openai.com only).
+                       Required for ollama and other OpenAI-compatible servers.
   --effort <level>     anthropic only: low | medium | high | xhigh | max (default: medium)
   --formality <value>  default | more | less | prefer_more | prefer_less
                        DeepL: its formality setting. LLMs: formal or informal tone.
