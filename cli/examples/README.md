@@ -29,6 +29,14 @@ npx ext-localize check --dir .output/chrome-mv3 --config .localizer/config.json 
 `.localizer/` (config, manifest stub, `state.json`, glossary) stays in the repository.
 The build folders are wiped on every build, so nothing the tool needs lives there.
 
+## Check on every WXT build
+
+`examples/wxt` uses the WXT module: `modules: ["ext-localize/wxt"]` in
+`wxt.config.ts`. `npm run build` prints `[ext-localize] 2 locale(s) checked: 0 error(s)`.
+Delete a key from `public/_locales/de/messages.json` and the build fails with
+the key and the file. `npm run dev` prints the same problems but keeps running.
+See "WXT module" in the [CLI README](../README.md).
+
 ## What to keep in sync by hand
 
 The manifest stub must use the same `__MSG_` keys and `default_locale` as the

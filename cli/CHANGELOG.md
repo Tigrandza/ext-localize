@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (2026-11-29)
+
+### Added
+
+- **WXT module: `check` on every build.** Add `modules: ["ext-localize/wxt"]` to `wxt.config.ts`. After each build it checks the manifest WXT generated together with the source `public/_locales` (falls back to the built `_locales`), with the listing folder and settings from `.localizer/config.json`. `wxt build` and `wxt zip` fail on errors; `wxt dev` only prints them. Options under `extLocalize`: `failBuild`, `strict`, `dev`, `config`, `stale`, `store`, `enabled`. Types for the options come with the package (`wxt prepare` picks them up). WXT is not a dependency: the module imports no WXT code and runs the CLI in a child process. Tested with WXT 0.21.5: Chrome MV3 and Firefox MV2 builds, `wxt zip`, `wxt dev`, and a missing key that fails the build. `examples/wxt` uses it.
+- `package.json` now has an `exports` field with `./wxt` (and `./package.json`). The `ext-localize` command is unchanged.
+
 ## 0.3.2 (2026-11-27)
 
 ### Changed

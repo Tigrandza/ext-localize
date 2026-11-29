@@ -1,6 +1,6 @@
 {
   "name": "ext-localize",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Local-first CLI to translate, validate and deliver Chrome (MV3) extension _locales and store listings (Chrome, Firefox, Edge).",
   "repository": {
     "type": "git",
@@ -15,8 +15,16 @@
   "bin": {
     "ext-localize": "dist/cli.js"
   },
+  "exports": {
+    "./wxt": {
+      "types": "./wxt.d.ts",
+      "default": "./dist/wxt.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
+    "wxt.d.ts",
     "assets",
     "README.md",
     "LICENSE",
@@ -41,7 +49,9 @@
     "manifest-v3",
     "firefox-addons",
     "store-listing",
-    "chrome-web-store"
+    "chrome-web-store",
+    "wxt",
+    "wxt-module"
   ],
   "license": "MIT",
   "engines": {

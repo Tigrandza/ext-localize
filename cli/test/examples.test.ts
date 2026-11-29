@@ -43,6 +43,15 @@ test("examples/wxt: manifest stub matches wxt.config.ts and the popup title", ()
   assert.ok(readJson(join(EX, "wxt/public/_locales/en/messages.json"))[title[1]!]);
 });
 
+test("examples/wxt: uses the ext-localize WXT module", () => {
+  const config = readFileSync(join(EX, "wxt/wxt.config.ts"), "utf8");
+  assert.match(config, /modules: \["ext-localize\/wxt"\]/);
+  const pkg = readJson(join(EX, "wxt/package.json"));
+  const own = readJson(join(EX, "..", "package.json"));
+  assert.equal(pkg.devDependencies["ext-localize"], `^${own.version}`);
+  assert.equal(own.exports["./wxt"].default, "./dist/wxt.js");
+});
+
 test("examples/plasmo: manifest stub matches package.json", () => {
   const stub = readJson(join(EX, "plasmo/.localizer/manifest.json"));
   const pkg = readJson(join(EX, "plasmo/package.json"));

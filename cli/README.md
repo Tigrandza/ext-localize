@@ -541,6 +541,40 @@ With `"locales": { "dir": "public/_locales" }` in that config file the flag is n
 
 `push chrome --zip` and `check --zip` compare with the package you upload, not with `--locales-dir`. Without a listing folder, `--zip` has nothing to compare and reports nothing.
 
+**WXT module: check on every build.** Install the package in your WXT project and add the module:
+
+```bash
+npm install -D ext-localize
+```
+
+```ts
+// wxt.config.ts
+export default defineConfig({
+  modules: ["ext-localize/wxt"],
+  extLocalize: { strict: false }, // optional, see below
+});
+```
+
+After each build it runs `check` on the manifest WXT generated (so `__MSG_` keys that exist only in the build, like the popup `<title>` used as the toolbar tooltip, are checked too) and on your source `public/_locales`, so reported files are the ones you edit. The listing folder and other settings come from `.localizer/config.json`, if it exists. `wxt build` and `wxt zip` fail when `check` finds errors. `wxt dev` only prints them, once when the dev server starts. If there is no `public/_locales` (for example, locales made by another module), it checks the `_locales` in the build output. Tested with WXT 0.21.5 (Chrome MV3 and Firefox MV2 builds, `zip`, `dev`).
+
+```text
+ ERROR  [ext-localize] de > actionTitle: missing (present in source) (public/_locales/de/messages.json)
+ ERROR  [ext-localize] 2 locale(s) checked: 1 error(s), 0 warning(s), 0 stale.
+ ERROR  ext-localize check found 1 error(s). Fix the problems above, or set extLocalize: { failBuild: false } in wxt.config.ts to only print them.
+```
+
+Options under `extLocalize` (all optional; the editor knows them after `wxt prepare`):
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `failBuild` | `true` | `false`: print problems, never fail the build |
+| `strict` | `false` | Warnings fail the build too (like `check --strict`) |
+| `dev` | `true` | `false`: do not check during `wxt dev` |
+| `config` | `.localizer/config.json` | Config file, relative to the project root |
+| `stale` | `"warning"` | Level for stale translations: `"error"`, `"warning"` or `"off"` |
+| `store` | from config | Stores whose listing limits apply, for example `"chrome,firefox"` |
+| `enabled` | `true` | `false`: turn the module off |
+
 Working examples for both frameworks, built and loaded in Chromium, are in [`examples/`](https://github.com/Tigrandza/ext-localize/tree/main/cli/examples): WXT (`public/_locales`; WXT takes the toolbar tooltip from the popup's `<title>`, so write `<title>__MSG_actionTitle__</title>` there) and Plasmo (`locales/`, copied to `_locales` by the build).
 
 ```json
