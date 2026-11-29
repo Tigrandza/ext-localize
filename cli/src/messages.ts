@@ -20,7 +20,7 @@ export type ReadResult =
   | { ok: true; data: Record<string, unknown>; hadBom: boolean }
   | { ok: false; error: string };
 
-/** Read and strictly parse a messages.json. Chrome drops a locale whose file does not parse. */
+/** Read and strictly parse a messages.json. Chrome refuses to load an extension when any locale file does not parse. */
 export function readMessagesFile(path: string): ReadResult {
   let text: string;
   try {

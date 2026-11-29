@@ -2,7 +2,7 @@
 
 Translate a Chrome extension into every store language, check that no locale is broken, and keep it that way after every release.
 
-Most extensions ship in one language. Chrome makes the rest hard: a single bad comma in a `messages.json` makes Chrome drop that whole language **without any error**, the store listing text has no API, and every release adds strings that nobody re-translates. This repository holds two tools that fix that, both free and open source, and both run on your own machine or your own CI.
+Most extensions ship in one language. Chrome makes the rest hard: a single bad comma in any one `messages.json` stops Chrome from loading the whole extension, in every language, the store listing text has no API, and every release adds strings that nobody re-translates. This repository holds two tools that fix that, both free and open source, and both run on your own machine or your own CI.
 
 | Folder | What it is |
 | --- | --- |
@@ -11,7 +11,7 @@ Most extensions ship in one language. Chrome makes the rest hard: a single bad c
 
 ## What it does
 
-- **Finds broken locales Chrome hides from you.** `ext-localize check` reads every `_locales/*/messages.json` and reports invalid JSON, missing keys, broken `$PLACEHOLDERS$`, wrong plural forms, store listing text that is too long, and translations that are older than their English source. It exits with an error, so CI can stop the release.
+- **Finds broken locales before Chrome does.** `ext-localize check` reads every `_locales/*/messages.json` and reports invalid JSON, missing keys, broken `$PLACEHOLDERS$`, wrong plural forms, store listing text that is too long, and translations that are older than their English source. It exits with an error, so CI can stop the release.
 - **Translates only what changed.** It remembers a hash of each source string. The next run sends only new and changed strings to the translator, and leaves the rest alone.
 - **Your key, your choice of translator.** Anthropic, OpenAI, DeepL, or a local model through Ollama. Nothing leaves your machine except the strings you send to the provider you picked. There is no server of ours in between.
 - **Store listings too.** Name, summary and long description in every language, checked against each store's length limits. Then: one API call for Firefox Add-ons, one paste into the dashboard for the Chrome Web Store, copy-ready files for Edge.
@@ -30,6 +30,11 @@ npx ext-localize translate --provider deepl --to de,fr,ja
 Commit `_locales/` and `.localizer/state.json`. Next release, run `translate` again and only the changed strings are sent.
 
 The full guide, every option and the store delivery steps are in [`cli/README.md`](cli/README.md). To run the check in CI, see [`action/README.md`](action/README.md).
+
+## Guides
+
+- [How to localize a Chrome extension](docs/guides/localize-chrome-extension.md): `_locales`, `messages.json`, placeholders, and the mistakes that stop Chrome from loading your extension.
+- [Chrome Web Store listing languages](docs/guides/chrome-web-store-listing-languages.md): where listing languages come from, length limits, no API, and how Firefox and Edge differ.
 
 ## Status
 

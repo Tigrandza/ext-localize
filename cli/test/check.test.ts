@@ -125,7 +125,7 @@ test("checkProject: a locale with broken JSON is an error", () => {
   });
   const r = checkProject(dir);
   assert.equal(r.errors, 1);
-  assert.match(r.issues[0]!.message, /invalid JSON.*Chrome drops this locale/);
+  assert.match(r.issues[0]!.message, /invalid JSON.*Chrome will not load the extension/);
 });
 
 test("checkProject: missing __MSG_ key, folder without messages.json, unknown locale folder", () => {
