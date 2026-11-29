@@ -18,7 +18,7 @@ export type MessagesFile = Record<string, ChromeMessage>;
 
 export type ReadResult =
   | { ok: true; data: Record<string, unknown>; hadBom: boolean }
-  | { ok: false; error: string };
+  | { ok: false; error: string; /** The file is valid once comments are removed: Chrome would load it. */ commentsOnly?: boolean };
 
 /** Read and strictly parse a messages.json. Chrome refuses to load an extension when any locale file does not parse. */
 export function readMessagesFile(path: string): ReadResult {
@@ -37,7 +37,16 @@ export function readMessagesFile(path: string): ReadResult {
     }
     return { ok: true, data: data as Record<string, unknown>, hadBom };
   } catch (e) {
-    return { ok: false, error: `invalid JSON: ${(e as Error).message}` };
+    try {
+      JSON.parse(stripJsonComments(text));
+      return {
+        ok: false,
+        commentsOnly: true,
+        error: "has comments (// or /* */). Chrome accepts them, but standard JSON parsers do not, and ext-localize cannot read or update this file; remove the comments",
+      };
+    } catch {
+      return { ok: false, error: `invalid JSON: ${(e as Error).message}` };
+    }
   }
 }
 

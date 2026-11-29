@@ -189,6 +189,7 @@ Exit code `1` on any error. `--strict` also fails on warnings. `--json` prints a
 **Errors** (Chrome breaks, or the locale is incomplete):
 
 - `messages.json` does not parse. Chrome refuses to load the whole extension (tested in Chrome 158), even if the broken file is a language you never test in.
+- `messages.json` has `//` or `/* */` comments. Chrome accepts them, but ext-localize (like any standard JSON parser) cannot read the file, so it is reported and skipped.
 - A locale folder has no `messages.json`. Chrome refuses to load the extension.
 - `_locales/` exists but the manifest has no `default_locale`, or the default locale folder is missing.
 - A source key is missing, or a key is not in the source (extra key). Plural families are an exception; see [Plural keys](#plural-keys).

@@ -128,6 +128,18 @@ test("checkProject: a locale with broken JSON is an error", () => {
   assert.match(r.issues[0]!.message, /invalid JSON.*Chrome will not load the extension/);
 });
 
+test("checkProject: a locale with only comments is an error that does not say Chrome breaks", () => {
+  const dir = makeExtension({
+    "manifest.json": { manifest_version: 3, name: "__MSG_name__", version: "1", default_locale: "en" },
+    "_locales/en/messages.json": { name: { message: "Name" } },
+    "_locales/de/messages.json": '{ // German\n "name": { "message": "Name /* not a comment */" } }',
+  });
+  const r = checkProject(dir);
+  assert.equal(r.errors, 1);
+  assert.match(r.issues[0]!.message, /has comments.*Chrome accepts them/);
+  assert.doesNotMatch(r.issues[0]!.message, /will not load/);
+});
+
 test("checkProject: missing __MSG_ key, folder without messages.json, unknown locale folder", () => {
   const dir = makeExtension({
     "manifest.json": '{ // comment\n "manifest_version": 3, "name": "__MSG_extName__", "version": "1", "default_locale": "en" }',

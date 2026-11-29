@@ -5,6 +5,7 @@
 ### Fixed
 
 - The `check` error for a `messages.json` that does not parse now says "(Chrome will not load the extension)" instead of "(Chrome drops this locale)". Tested in Chrome 158: one invalid locale file, in any language, stops the whole unpacked extension from loading, and packing fails with "Invalid locale file". The README said the same wrong thing and is fixed too.
+- A `messages.json` that is valid apart from `//` or `/* */` comments now gets its own error ("has comments ... Chrome accepts them") instead of "invalid JSON ... (Chrome will not load the extension)". Chrome 158 loads such a file, so the old text was wrong. It stays an error because ext-localize cannot read or update the file.
 
 ## 0.4.0 (2026-11-29)
 

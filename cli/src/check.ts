@@ -327,7 +327,7 @@ export function checkProject(root: string, opts: CheckOptions = {}): CheckReport
     }
     const r = readMessagesFile(path);
     if (!r.ok) {
-      issues.push({ level: "error", locale, message: `${r.error} (Chrome will not load the extension)` });
+      issues.push({ level: "error", locale, message: r.commentsOnly ? r.error : `${r.error} (Chrome will not load the extension)` });
       continue;
     }
     if (r.hadBom) issues.push({ level: "warning", locale, message: `file starts with a byte order mark (BOM); save as UTF-8 without BOM` });
