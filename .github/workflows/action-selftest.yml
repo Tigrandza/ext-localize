@@ -52,62 +52,55 @@ jobs:
           ext-localize push firefox --dir cli/fixtures/sample-extension --addon test-addon > /dev/null
           ext-localize push chrome --dir cli/fixtures/sample-extension > /dev/null
 
-  check-clean:
+  # Keep the Action behavior checks on one runner to avoid paying the per-job
+  # startup/minute floor three times.
+  action-integration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - id: checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - id: localize
+      - id: localize-clean
         uses: Tigrandza/ext-localize/action@main
         with:
           cli-source: bundled
           path: cli/fixtures/sample-extension
           stale: fail
 
-      - name: Expect a clean result
+      - name: Expect bundled Action to report a clean result
+        if: always() && steps.checkout.outcome == 'success'
         env:
-          RESULT: ${{ steps.localize.outputs.result }}
-          ERRORS: ${{ steps.localize.outputs.errors }}
+          ERRORS: ${{ steps.localize-clean.outputs.errors }}
         run: |
-          echo "result=$RESULT errors=$ERRORS"
+          echo "errors=$ERRORS"
           test "$ERRORS" = "0"
 
-  # Default cli-source (npm): runs the published ext-localize package.
-  check-npm:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - id: localize
+      # Default cli-source (npm): runs the published ext-localize package.
+      - id: localize-npm
+        if: always() && steps.checkout.outcome == 'success'
         uses: Tigrandza/ext-localize/action@main
         with:
           path: cli/fixtures/sample-extension
           stale: fail
 
-      - name: Expect a clean result
+      - name: Expect npm Action to report a clean result
+        if: always() && steps.checkout.outcome == 'success'
         env:
-          ERRORS: ${{ steps.localize.outputs.errors }}
+          ERRORS: ${{ steps.localize-npm.outputs.errors }}
         run: |
           echo "errors=$ERRORS"
           test "$ERRORS" = "0"
 
-  check-broken:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
       - name: Break one locale on purpose
+        if: always() && steps.checkout.outcome == 'success'
         run: |
           mkdir -p cli/fixtures/sample-extension/_locales/de
           printf '{ "extName": { "message": "Kaputt" ' > cli/fixtures/sample-extension/_locales/de/messages.json
 
-      - id: localize
+      - id: localize-broken
+        if: always() && steps.checkout.outcome == 'success'
         continue-on-error: true
         uses: Tigrandza/ext-localize/action@main
         with:
@@ -115,9 +108,10 @@ jobs:
           path: cli/fixtures/sample-extension
 
       - name: Expect the Action to fail
+        if: always() && steps.checkout.outcome == 'success'
         env:
-          OUTCOME: ${{ steps.localize.outcome }}
-          ERRORS: ${{ steps.localize.outputs.errors }}
+          OUTCOME: ${{ steps.localize-broken.outcome }}
+          ERRORS: ${{ steps.localize-broken.outputs.errors }}
         run: |
           echo "outcome=$OUTCOME errors=$ERRORS"
           test "$OUTCOME" = "failure"
